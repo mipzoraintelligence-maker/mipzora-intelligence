@@ -23,7 +23,7 @@ html {
   scrollbar-gutter: auto;
   scrollbar-width: none;
   -ms-overflow-style: none;
-  overflow-x: hidden;
+  overflow-x: clip;
   box-sizing: border-box;
 }
 
@@ -33,7 +33,7 @@ body,
   max-width: 100%;
   margin: 0;
   padding: 0;
-  overflow-x: hidden;
+  overflow-x: clip;
   scrollbar-width: none;
   -ms-overflow-style: none;
   box-sizing: border-box;
@@ -43,6 +43,7 @@ body {
   font-family: var(--font-body);
   background-color: var(--black);
   color: var(--white);
+  -webkit-overflow-scrolling: touch;
 }
 
 h1, h2, h3 {
@@ -55,7 +56,6 @@ h1, h2, h3 {
   font-family: var(--font-heading);
 }
 
-/* Remove right-edge scrollbar gutter so Hero & sections extend flush to the viewport edge */
 html::-webkit-scrollbar,
 body::-webkit-scrollbar,
 #root::-webkit-scrollbar,
@@ -67,14 +67,14 @@ body::-webkit-scrollbar,
 
 /* Glassmorphism helper */
 .glass-panel {
-  background: var(--card-bg);
+  background: rgba(20, 20, 20, 0.92);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid var(--gold-border);
 }
 
 .glass-panel-hover {
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.28s ease, box-shadow 0.28s ease;
 }
 
 .glass-panel-hover:hover {
@@ -100,10 +100,12 @@ body::-webkit-scrollbar,
 
 @keyframes pulse-glow {
   0%, 100% {
-    box-shadow: 0 0 15px rgba(184, 134, 11, 0.25);
+    transform: scale(1);
+    opacity: 0.92;
   }
   50% {
-    box-shadow: 0 0 30px rgba(184, 134, 11, 0.5);
+    transform: scale(1.015);
+    opacity: 1;
   }
 }
 
@@ -127,8 +129,7 @@ body::-webkit-scrollbar,
   display: inline-block;
   transform: translateY(115%);
   opacity: 0;
-  transition: transform 0.85s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: transform, opacity;
+  transition: transform 0.75s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .words-pull-up.is-visible .word-inner,
@@ -140,9 +141,8 @@ body::-webkit-scrollbar,
 /* Fade up reveal elements */
 .fade-up-reveal {
   opacity: 0;
-  transform: translateY(22px);
-  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: opacity, transform;
+  transform: translateY(18px);
+  transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .fade-up-reveal.is-visible,
@@ -157,20 +157,20 @@ body::-webkit-scrollbar,
   height: 44px;
   border-radius: 50%;
   border: 1px solid var(--gold-border);
-  background: rgba(14, 14, 14, 0.7);
+  background: rgba(14, 14, 14, 0.88);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   display: flex;
   align-items: center;
   justify-content: center;
   color: var(--white);
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, background-color 0.25s ease, color 0.25s ease;
   cursor: pointer;
 }
 
 .gold-circle-btn:hover {
   border-color: var(--gold);
-  background: rgba(184, 134, 11, 0.15);
+  background: rgba(184, 134, 11, 0.18);
   box-shadow: 0 0 20px var(--gold-glow);
   transform: translateY(-2px) scale(1.05);
   color: #E8B923;
@@ -181,7 +181,7 @@ body::-webkit-scrollbar,
   display: flex;
   align-items: center;
   gap: 6px;
-  background: rgba(0, 0, 0, 0.15);
+  background: rgba(10, 10, 10, 0.78);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(184, 134, 11, 0.35);
@@ -194,9 +194,9 @@ body::-webkit-scrollbar,
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  background: rgba(10, 10, 10, 0.38);
-  backdrop-filter: blur(6px) saturate(150%);
-  -webkit-backdrop-filter: blur(6px) saturate(150%);
+  background: rgba(10, 10, 10, 0.72);
+  backdrop-filter: blur(6px) saturate(140%);
+  -webkit-backdrop-filter: blur(6px) saturate(140%);
   border: 1.5px solid rgba(245, 166, 35, 0.72);
   padding: 8px 18px;
   border-radius: 999px;
@@ -210,20 +210,14 @@ body::-webkit-scrollbar,
   cursor: pointer;
   white-space: nowrap;
   text-decoration: none;
-  transition: all 0.25s ease;
+  transition: transform 0.22s ease, background-color 0.22s ease, border-color 0.22s ease;
   user-select: none;
 }
 
-.nav-pill-btn:hover {
-  transform: translateY(-2px);
-  background: rgba(245, 166, 35, 0.18);
-  border-color: #FFB82E;
-  color: #FFFFFF;
-  box-shadow: 0 0 14px rgba(245, 166, 35, 0.32);
-}
-
+.nav-pill-btn:hover,
 .nav-pill-btn.active {
-  background: rgba(245, 166, 35, 0.18);
+  transform: translateY(-2px);
+  background: rgba(245, 166, 35, 0.2);
   border-color: #FFB82E;
   color: #FFFFFF;
   font-weight: 600;
@@ -231,7 +225,6 @@ body::-webkit-scrollbar,
   box-shadow: 0 0 14px rgba(245, 166, 35, 0.32);
 }
 
-/* Gold active status dot */
 .nav-status-dot {
   width: 5px;
   height: 5px;
@@ -254,8 +247,6 @@ body::-webkit-scrollbar,
 .animate-outer-border-beam {
   stroke-dasharray: 100 900;
   animation: outerBorderBeam 8s linear infinite;
-  will-change: stroke-dashoffset;
-  filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.8)) drop-shadow(0 0 6px rgba(255, 255, 255, 0.3));
 }
 
 /* Looping Typing Cursor Caret Animation */
@@ -291,7 +282,6 @@ body::-webkit-scrollbar,
 
 .animate-radar-sweep {
   animation: radarSweep 3s linear infinite;
-  will-change: transform;
 }
 
 @keyframes radarCenterPulse {
@@ -312,31 +302,24 @@ body::-webkit-scrollbar,
 /* Eye Activation Flash & Pulse Animation */
 @keyframes eyeActivationPulse {
   0% {
-    transform: scale(0.92);
-    filter: drop-shadow(0 0 18px #FFFFFF) drop-shadow(0 0 35px #FFD700) drop-shadow(0 0 50px #B8860B);
-  }
-  20% {
-    transform: scale(1.12);
-    filter: drop-shadow(0 0 22px #FFFFFF) drop-shadow(0 0 42px #FFD700) drop-shadow(0 0 60px #B8860B);
+    transform: scale(0.95);
+    opacity: 0.92;
   }
   50% {
-    transform: scale(0.98);
-    filter: drop-shadow(0 0 12px #FFFFFF) drop-shadow(0 0 24px #B8860B);
+    transform: scale(1.06);
+    opacity: 1;
   }
   100% {
-    transform: scale(1.03);
-    filter: drop-shadow(0 0 14px #FFFFFF) drop-shadow(0 0 28px #B8860B);
+    transform: scale(1.01);
+    opacity: 0.96;
   }
 }
 
 .animate-eye-activation {
   animation: eyeActivationPulse 1.4s ease-out infinite alternate;
-  will-change: transform, filter;
 }
 
-/* Robot Ear Mechanism Glow Responsive Anchor:
-   Anchors the glow dead-center inside the inner circular orange ring across viewports,
-   specifically compensating for background-size: cover rescaling on desktop/laptop screens. */
+/* Robot Ear Mechanism Glow Responsive Anchor */
 .robot-ear-mech-glow {
   top: 30.8%;
   left: calc(50% - 4px);
@@ -356,7 +339,6 @@ body::-webkit-scrollbar,
   }
 }
 
-/* Desktop/Laptop Breakpoint (@media (min-width: 1024px)): Calibrated center alignment */
 @media (min-width: 1024px) {
   .robot-ear-mech-glow {
     top: 29.2%;
@@ -378,7 +360,6 @@ body::-webkit-scrollbar,
   }
 }
 
-/* Widescreen aspect-ratio fine-tuning for desktop/laptop cover rescaling */
 @media (min-width: 1024px) and (min-aspect-ratio: 16/10) {
   .robot-ear-mech-glow {
     top: 28.8%;
@@ -432,7 +413,6 @@ body::-webkit-scrollbar,
 .stats-marquee-track {
   display: flex;
   width: max-content;
-  will-change: transform;
   animation: statsMarqueeSlide 30s linear infinite;
 }
 
@@ -449,10 +429,10 @@ body::-webkit-scrollbar,
 
 @keyframes statsMarqueeSlide {
   0% {
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
   }
   100% {
-    transform: translateX(-50%);
+    transform: translate3d(-50%, 0, 0);
   }
 }
 
@@ -460,14 +440,15 @@ body::-webkit-scrollbar,
 .metric-card {
   position: relative;
   width: 300px;
-  min-width: 300px;
-  flex: 0 0 300px;
+  min-width: 260px;
+  max-width: 100%;
+  flex: 0 0 auto;
   border-radius: 12px;
   padding: 1px;
   background: rgba(184, 134, 11, 0.18);
   overflow: hidden;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s ease;
   user-select: none;
 }
 
@@ -476,7 +457,6 @@ body::-webkit-scrollbar,
   box-shadow: 0 12px 32px rgba(184, 134, 11, 0.25);
 }
 
-/* Rotating Conic-Gradient Light Beam */
 .metric-card::before {
   content: '';
   position: absolute;
@@ -497,7 +477,6 @@ body::-webkit-scrollbar,
     transparent 360deg
   );
   animation: metricBorderBeam 5s linear infinite;
-  will-change: transform;
   pointer-events: none;
   z-index: 1;
 }
@@ -538,7 +517,6 @@ body::-webkit-scrollbar,
   justify-content: space-between;
 }
 
-/* Looping Gradient Border & Angle Animations */
 @property --border-angle {
   syntax: "<angle>";
   inherits: false;
@@ -567,7 +545,7 @@ body::-webkit-scrollbar,
    VERTICAL SHOWCASE CAROUSEL & 7 CARDS STYLES
    ========================================================================= */
 .right-column-viewport {
-  height: 680px;
+  height: clamp(420px, 65vh, 680px);
   width: 100%;
   border-radius: 16px;
   border: 1px solid rgba(184, 134, 11, 0.4);
@@ -607,7 +585,6 @@ body::-webkit-scrollbar,
   flex-direction: column;
   align-items: center;
   gap: 28px;
-  will-change: transform;
 }
 
 @property --angle {
@@ -623,14 +600,13 @@ body::-webkit-scrollbar,
 
 .card-shell {
   position: relative;
-  width: 90%;
+  width: 92%;
   max-width: 480px;
-  height: 260px;
+  height: clamp(210px, 32vw, 260px);
   border-radius: 20px;
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease, filter 0.35s ease;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
   transform: scale(1);
   opacity: 1;
-  filter: brightness(1);
   flex-shrink: 0;
   padding: 2px;
 }
@@ -643,31 +619,23 @@ body::-webkit-scrollbar,
   background: linear-gradient(var(--angle, 135deg), #FFD700, #B8860B, #FFFFFF, #FFD700);
   animation: rotateGradient 3s linear infinite;
   z-index: 1;
-  box-shadow: 0 0 25px rgba(255, 215, 0, 0.85), 0 0 50px rgba(184, 134, 11, 0.45);
 }
 
 .card-shell.active {
   transform: scale(1);
   opacity: 1;
-  filter: brightness(1);
   z-index: 15;
 }
 
-.card-shell.active::before {
-  box-shadow: 0 0 25px rgba(255, 215, 0, 0.85), 0 0 50px rgba(184, 134, 11, 0.45);
-}
-
-/* TYPEWRITER BLINKING CURSOR & CONTAINER */
 @keyframes typewriterBlink {
-  0%, 100% { opacity: 1; filter: drop-shadow(0 0 6px #FFD700); }
-  50% { opacity: 0; filter: none; }
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
 }
 .typewriter-cursor {
   display: inline-block;
   color: #FFD700;
   font-weight: 700;
   margin-left: 3px;
-  text-shadow: 0 0 8px #FFD700, 0 0 16px #B8860B;
   animation: typewriterBlink 0.75s ease-in-out infinite;
   vertical-align: baseline;
 }
@@ -675,11 +643,10 @@ body::-webkit-scrollbar,
   margin: 0 0 24px 0;
   padding: 16px 18px;
   border-radius: 12px;
-  background: rgba(184, 134, 11, 0.05);
+  background: rgba(184, 134, 11, 0.07);
   border: 1px solid rgba(184, 134, 11, 0.22);
   box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.4), 0 4px 20px rgba(0, 0, 0, 0.2);
   position: relative;
-  backdrop-filter: blur(4px);
 }
 
 .card-shell-inner {
@@ -728,12 +695,12 @@ body::-webkit-scrollbar,
 }
 .atelier-logo { font-weight: 800; font-size: 14px; letter-spacing: 0.05em; color: #FFFFFF; }
 .atelier-tagline { font-size: 10px; color: #FFD700; font-weight: 600; line-height: 1.2; text-align: right; }
-.atelier-headline { 
-  font-size: 26px; 
-  font-weight: 900; 
-  line-height: 1.05; 
-  text-transform: uppercase; 
-  letter-spacing: -0.01em; 
+.atelier-headline {
+  font-size: clamp(20px, 4vw, 26px);
+  font-weight: 900;
+  line-height: 1.05;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
   color: #FFFFFF;
   text-shadow: 0 3px 12px rgba(0,0,0,0.95);
 }
@@ -769,7 +736,7 @@ body::-webkit-scrollbar,
   text-align: center;
 }
 .sellix-logo { font-weight: 800; font-size: 16px; align-self: flex-start; text-shadow: 0 2px 6px rgba(0,0,0,0.9); }
-.sellix-h1 { font-size: 26px; font-weight: 700; line-height: 1.1; letter-spacing: -0.8px; text-shadow: 0 3px 10px rgba(0,0,0,0.95); }
+.sellix-h1 { font-size: clamp(20px, 4vw, 26px); font-weight: 700; line-height: 1.1; letter-spacing: -0.8px; text-shadow: 0 3px 10px rgba(0,0,0,0.95); }
 .sellix-sub { font-size: 11px; font-weight: 500; line-height: 1.3; color: #FFFFFF; max-width: 280px; margin-top: 4px; text-shadow: 0 2px 6px rgba(0,0,0,0.9); }
 .sellix-btn {
   display: inline-flex;
@@ -837,20 +804,19 @@ body::-webkit-scrollbar,
   font-size: 10px;
   font-weight: 600;
   color: #ffffff;
-  background: rgba(0, 0, 0, 0.5);
+  background: rgba(0, 0, 0, 0.75);
   padding: 8px 12px;
   border-radius: 8px;
-  backdrop-filter: blur(8px);
   border: 1px solid rgba(255, 255, 255, 0.15);
 }
 
 /* ==================== CARD 4: JACK 3D ==================== */
 .card-jack { position: relative; width: 100%; height: 100%; background: #0C0C0C; font-family: 'Kanit', sans-serif; color: #D7E2EA; overflow: hidden; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; }
-.jack-bg-title { font-size: 38px; font-weight: 900; text-transform: uppercase; line-height: 0.9; background: linear-gradient(180deg, #646973 0%, #BBCCD7 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-.jack-portrait { position: absolute; top: 45%; left: 50%; transform: translate(-50%, -50%); width: 150px; height: auto; z-index: 2; }
-.jack-bottom { display: flex; justify-content: space-between; align-items: flex-end; z-index: 3; }
+.jack-bg-title { font-size: clamp(28px, 6vw, 38px); font-weight: 900; text-transform: uppercase; line-height: 0.9; background: linear-gradient(180deg, #646973 0%, #BBCCD7 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.jack-portrait { position: absolute; top: 45%; left: 50%; transform: translate(-50%, -50%); width: clamp(110px, 28vw, 150px); height: auto; z-index: 2; }
+.jack-bottom { display: flex; justify-content: space-between; align-items: flex-end; z-index: 3; gap: 8px; }
 .jack-desc { font-size: 10px; max-width: 180px; text-transform: uppercase; font-weight: 300; }
-.jack-btn { padding: 6px 16px; border-radius: 99px; background: linear-gradient(123deg, #18011F 7%, #B600A8 37%, #7621B0 72%, #BE4C00 100%); color: #FFF; font-size: 10px; font-weight: 600; text-transform: uppercase; border: 1px solid rgba(255,255,255,0.4); text-decoration: none; }
+.jack-btn { padding: 6px 16px; border-radius: 99px; background: linear-gradient(123deg, #18011F 7%, #B600A8 37%, #7621B0 72%, #BE4C00 100%); color: #FFF; font-size: 10px; font-weight: 600; text-transform: uppercase; border: 1px solid rgba(255,255,255,0.4); text-decoration: none; white-space: nowrap; }
 
 /* ==================== CARD 5: STUDIO TRUUS ==================== */
 .card-studio { position: relative; width: 100%; height: 100%; background: #dfe4f2; font-family: 'DM Sans', sans-serif; color: #080909; overflow: hidden; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; }
@@ -863,9 +829,9 @@ body::-webkit-scrollbar,
 /* ==================== CARD 6: MIPZORA TELEPHONY ==================== */
 .card-telephony { position: relative; width: 100%; height: 100%; background: #0B0B0B; border: 1px solid rgba(255,215,0,0.3); padding: 20px; display: flex; flex-direction: column; justify-content: space-between; }
 .telephony-badge { font-size: 9px; font-weight: 800; color: #FFD700; letter-spacing: 0.1em; background: rgba(184, 134, 11, 0.2); padding: 4px 10px; border-radius: 99px; width: fit-content; }
-.telephony-title { font-size: 20px; font-weight: 800; color: #FFF; line-height: 1.2; margin-top: 8px; }
+.telephony-title { font-size: clamp(16px, 3.6vw, 20px); font-weight: 800; color: #FFF; line-height: 1.2; margin-top: 8px; }
 .telephony-desc { font-size: 11px; color: #A0A0A0; line-height: 1.4; }
-.telephony-pills { display: flex; justify-content: space-between; font-size: 10px; font-weight: 700; color: #FFD700; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 10px; }
+.telephony-pills { display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between; font-size: 10px; font-weight: 700; color: #FFD700; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 10px; }
 
 /* ==================== CARD 7: DESIGN WORLD 3D ==================== */
 .card-designworld { position: relative; width: 100%; height: 100%; background: #000; overflow: hidden; }
@@ -895,8 +861,7 @@ body::-webkit-scrollbar,
   justify-content: center !important;
 }
 
-/* Target the logo image or SVG directly */
-.background-logo img, 
+.background-logo img,
 .background-logo svg,
 .mipzora-watermark-img {
   width: 100% !important;
@@ -905,7 +870,6 @@ body::-webkit-scrollbar,
   mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 1) 46%, rgba(0, 0, 0, 0.45) 62%, rgba(0, 0, 0, 0.08) 82%, transparent 100%);
   -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 1) 46%, rgba(0, 0, 0, 0.45) 62%, rgba(0, 0, 0, 0.08) 82%, transparent 100%);
   animation: neuralPulseGlow 6s ease-in-out infinite !important;
-  will-change: transform, opacity !important;
   transform: translateZ(0) !important;
 }
 
@@ -943,7 +907,7 @@ body::-webkit-scrollbar,
 }
 
 /* ============================================================
-   SUBTITLE ARROW-SHAPED TRAVELING WHITE LIGHT EFFECT
+   SUBTITLE ARROW-SHAPED TRAVELING WHITE LIGHT EFFECT & DASHBOARD OVERLAYS
    ============================================================ */
 .subtitle-travel-light-wrap {
   position: relative;
@@ -952,9 +916,7 @@ body::-webkit-scrollbar,
   padding: 4px 6px;
   border-radius: 6px;
 }
-/* ============================================================
-   AFTER DASHBOARD OVERLAYS: COVER-LOCKED MULTI-CARD ANIMATIONS
-   ============================================================ */
+
 .dashboard-cover-stage {
   position: absolute;
   inset: 0;
@@ -978,7 +940,6 @@ body::-webkit-scrollbar,
   z-index: 6;
   pointer-events: none;
   overflow: visible;
-  will-change: transform;
   transform: translateZ(0);
 }
 
@@ -991,7 +952,6 @@ body::-webkit-scrollbar,
   z-index: 6;
   pointer-events: none;
   overflow: visible;
-  will-change: transform;
   transform: translateZ(0);
 }
 
@@ -1047,21 +1007,13 @@ body::-webkit-scrollbar,
 }
 
 @keyframes neuralDataFlow {
-  0% {
-    stroke-dashoffset: 67;
-  }
-  100% {
-    stroke-dashoffset: 0;
-  }
+  0% { stroke-dashoffset: 67; }
+  100% { stroke-dashoffset: 0; }
 }
 
 @keyframes neuralStreamFlow {
-  0% {
-    stroke-dashoffset: 90;
-  }
-  100% {
-    stroke-dashoffset: 0;
-  }
+  0% { stroke-dashoffset: 90; }
+  100% { stroke-dashoffset: 0; }
 }
 
 .subtitle-arrow-carrier {
@@ -1073,7 +1025,6 @@ body::-webkit-scrollbar,
   pointer-events: none;
   z-index: 2;
   mix-blend-mode: screen;
-  will-change: transform, opacity;
   transform: translateZ(0);
   animation: subtitleArrowTravel 4.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
@@ -1097,7 +1048,7 @@ body::-webkit-scrollbar,
 
 @keyframes subtitleArrowTravel {
   0% {
-    transform: translateX(0) translateZ(0);
+    transform: translate3d(0, 0, 0);
     opacity: 0;
   }
   6% {
@@ -1107,16 +1058,15 @@ body::-webkit-scrollbar,
     opacity: 0.95;
   }
   84% {
-    transform: translateX(calc(100% + 115px)) translateZ(0);
+    transform: translate3d(calc(100% + 115px), 0, 0);
     opacity: 0;
   }
   100% {
-    transform: translateX(calc(100% + 115px)) translateZ(0);
+    transform: translate3d(calc(100% + 115px), 0, 0);
     opacity: 0;
   }
 }
 
-/* Pause all SVG wave, neural pulse, watermark, and badge animations when scrolled out of view */
 .transformation-animations-paused .mipzora-watermark-img,
 .transformation-animations-paused .subtitle-arrow-carrier,
 .transformation-animations-paused .neural-node,
@@ -1143,7 +1093,6 @@ body::-webkit-scrollbar,
 
 .pricing-ambient-wave {
   animation: pricingWaveDrift 11s ease-in-out infinite alternate;
-  will-change: transform, opacity;
   transform: translateZ(0);
 }
 
@@ -1170,7 +1119,6 @@ body::-webkit-scrollbar,
   background: #10B981;
   box-shadow: 0 0 8px rgba(16, 185, 129, 0.85);
   flex-shrink: 0;
-  will-change: transform, opacity;
   animation: pricingBeaconPulse 2.4s ease-in-out infinite;
 }
 
@@ -1187,7 +1135,6 @@ body::-webkit-scrollbar,
 
 .pricing-slot-reveal {
   animation: pricingSlotReveal 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
-  will-change: transform, opacity;
 }
 
 .pricing-allocation-meter {
@@ -1243,7 +1190,6 @@ body::-webkit-scrollbar,
   border: 1px solid rgba(16, 185, 129, 0.34);
 }
 
-/* MIPZORA Agency Obsidian, Amber-Gold & Subtle Emerald Discount Banner */
 .pricing-luxury-banner {
   position: relative;
   overflow: hidden;
@@ -1377,7 +1323,7 @@ body::-webkit-scrollbar,
   overflow: hidden;
   contain: layout style;
   transform: translate3d(0, 0, 0);
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
 }
 
 .contact-brandup-stage:hover {
@@ -1419,7 +1365,6 @@ body::-webkit-scrollbar,
     linear-gradient(180deg, #0A0A0A 0%, transparent 10%, transparent 88%, rgba(10, 10, 10, 0.78) 95%, #0A0A0A 100%);
 }
 
-/* Footer Brand-Colored Individual Contact Boxes */
 .footer-contact-row {
   position: relative;
   z-index: 10;
@@ -1436,9 +1381,8 @@ body::-webkit-scrollbar,
   line-height: 1.2;
   color: #E4E4E7;
   text-decoration: none;
-  will-change: transform, opacity;
   transform: translate3d(0, 0, 0);
-  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s ease, background-color 0.22s ease, color 0.22s ease, opacity 0.22s ease;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
 }
 
 .footer-contact-row:hover,
@@ -1468,8 +1412,7 @@ body::-webkit-scrollbar,
 }
 
 .booking-panel-enter {
-  animation: bookingPanelEnter 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
-  will-change: transform, opacity;
+  animation: bookingPanelEnter 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .booking-modal-card {
@@ -1528,7 +1471,6 @@ body::-webkit-scrollbar,
 }
 
 .auth-form-pane {
-  will-change: transform, opacity;
   transition:
     transform 620ms cubic-bezier(0.22, 1, 0.36, 1),
     opacity 460ms ease;
@@ -1591,7 +1533,6 @@ body::-webkit-scrollbar,
   z-index: 20;
   transform-origin: center center;
   backface-visibility: hidden;
-  will-change: transform;
   transform: translate3d(0%, 0, 0) rotateY(0deg);
   transition: transform 860ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -1603,7 +1544,6 @@ body::-webkit-scrollbar,
 .auth-overlay-copy {
   position: absolute;
   inset: 0;
-  will-change: transform, opacity;
   transition:
     transform 520ms cubic-bezier(0.22, 1, 0.36, 1) 120ms,
     opacity 360ms ease 120ms;
@@ -1638,7 +1578,6 @@ body::-webkit-scrollbar,
 
 /* Dedicated 1.8s Full-Screen WELCOME Motion-Graphics Sequence */
 .auth-welcome-screen {
-  will-change: transform, opacity;
   animation: authWelcomeScreenExit 1800ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
@@ -1653,7 +1592,6 @@ body::-webkit-scrollbar,
     rgba(16, 185, 129, 0.12) 45%,
     rgba(10, 10, 10, 0) 72%
   );
-  will-change: transform, opacity;
   animation: authWelcomeGlow 1800ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
@@ -1667,7 +1605,6 @@ body::-webkit-scrollbar,
   display: flex;
   align-items: center;
   justify-content: center;
-  will-change: transform, opacity;
   animation: authWelcomeEmblem 500ms cubic-bezier(0.16, 1, 0.3, 1) 0ms both;
 }
 
@@ -1676,7 +1613,6 @@ body::-webkit-scrollbar,
   inset: -14px;
   border-radius: 28px;
   border: 1.5px solid rgba(253, 230, 138, 0.65);
-  will-change: transform, opacity;
   animation: authWelcomeRing 900ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both;
 }
 
@@ -1686,17 +1622,14 @@ body::-webkit-scrollbar,
   border-radius: 9999px;
   background: linear-gradient(90deg, transparent 0%, #FDE68A 22%, #F59E0B 50%, #34D399 78%, transparent 100%);
   box-shadow: 0 0 18px rgba(245, 158, 11, 0.55);
-  will-change: transform, opacity;
   animation: authWelcomeBeam 650ms cubic-bezier(0.16, 1, 0.3, 1) 400ms both;
 }
 
 .auth-welcome-heading {
-  will-change: transform, opacity;
   animation: authWelcomeKineticUp 520ms cubic-bezier(0.16, 1, 0.3, 1) 520ms both;
 }
 
 .auth-welcome-subtitle {
-  will-change: transform, opacity;
   animation: authWelcomeKineticUp 500ms cubic-bezier(0.16, 1, 0.3, 1) 660ms both;
 }
 
@@ -1782,6 +1715,62 @@ body::-webkit-scrollbar,
   }
 }
 
+/* ============================================================
+   MOBILE PERFORMANCE & FORMATTING SAFEGUARDS (< 768px)
+   ============================================================ */
+@media (max-width: 767px) {
+  .glass-panel,
+  .gold-circle-btn,
+  .nav-pill-container,
+  .nav-pill-btn,
+  .veyra-footer,
+  .services-typewriter-box {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  .glass-panel {
+    background: rgba(18, 18, 18, 0.96);
+  }
+
+  .nav-pill-container {
+    background: rgba(12, 12, 12, 0.92);
+  }
+
+  .nav-pill-btn {
+    background: rgba(16, 16, 16, 0.9);
+    padding: 7px 14px;
+    font-size: 12px;
+  }
+
+  .metric-card::before,
+  .card-shell::before,
+  .subtitle-arrow-carrier,
+  .neural-pulse-line,
+  .neural-pulse-stream {
+    animation: none !important;
+    display: none !important;
+  }
+
+  .stats-marquee-track,
+  .animate-outer-border-beam,
+  .animate-radar-sweep,
+  .animate-radar-center-pulse,
+  .animate-eye-activation,
+  .pricing-ambient-wave,
+  .pricing-live-dot,
+  .background-logo img,
+  .background-logo svg,
+  .mipzora-watermark-img {
+    animation: none !important;
+  }
+
+  .metric-card {
+    width: min(270px, 78vw);
+    min-width: min(270px, 78vw);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .auth-form-pane,
   .auth-overlay,
@@ -1820,7 +1809,7 @@ body::-webkit-scrollbar,
   .mipzora-app-shell {
     width: 100% !important;
     max-width: 100% !important;
-    overflow-x: hidden !important;
+    overflow-x: clip !important;
     margin: 0 !important;
     padding: 0 !important;
     box-sizing: border-box !important;
