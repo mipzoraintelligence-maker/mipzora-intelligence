@@ -333,11 +333,13 @@ export const VoiceAgentVisualizer: React.FC = () => {
     let isVisible = false;
 
     const draw = () => {
-      if (!isVisible) return;
-
       const isMobile = window.innerWidth < 768;
-      const width = (canvas.width = canvas.parentElement?.clientWidth || (isMobile ? 320 : 600));
-      const height = (canvas.height = 140);
+      if (!isVisible || (isMobile && !isPlaying)) return;
+
+      const width = canvas.parentElement?.clientWidth || (isMobile ? 320 : 600);
+      const height = 140;
+      if (canvas.width !== width) canvas.width = width;
+      if (canvas.height !== height) canvas.height = height;
 
       ctx.clearRect(0, 0, width, height);
 
