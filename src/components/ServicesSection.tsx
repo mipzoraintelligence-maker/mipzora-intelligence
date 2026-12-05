@@ -7,13 +7,14 @@ interface ServicesSectionProps {
 }
 
 export const ServicesSection: React.FC<ServicesSectionProps> = () => {
-  const fullText = "Built on battle-tested engineering designed for total client trust and unquestionable belief. We deliver 100% transparent execution with zero hidden complexity—clear, honest, and understandable—instilling unshakable confidence through guaranteed performance and measurable results.";
+  const fullText = "Built on battle-tested engineering designed for total client trust and unquestionable belief. We deliver 100% transparent execution with zero hidden complexityâ€”clear, honest, and understandableâ€”instilling unshakable confidence through guaranteed performance and measurable results.";
   const [typedText, setTypedText] = useState("");
 
   const sectionRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
+    if (window.matchMedia('(max-width: 768px)').matches) { setTypedText(fullText); return; }
     let charIndex = 0;
     const interval = setInterval(() => {
       if (charIndex < fullText.length) {
@@ -29,6 +30,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = () => {
 
   // Three.js GPU Particle Cloud & Fluid Simulation
   useEffect(() => {
+    if (window.matchMedia('(max-width: 768px)').matches) return;
     const canvas = canvasRef.current;
     const section = sectionRef.current;
     if (!canvas || !section) return;
