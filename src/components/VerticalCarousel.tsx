@@ -17,6 +17,7 @@ export const VerticalCarousel: React.FC = () => {
 
     const originalCards = Array.from(track.children) as HTMLElement[];
     if (!originalCards.length) return;
+    const isMobile = window.matchMedia('(max-width: 768px)').matches;
 
     // Duplicate cards for endless loop without eager duplicate media preloading
     originalCards.forEach((card) => {
@@ -97,7 +98,7 @@ export const VerticalCarousel: React.FC = () => {
 
         let dwRafId: number | null = null;
         const animateDW = () => {
-          if (!isCarouselVisible) {
+          if (isMobile || !isCarouselVisible) {
             dwRafId = null;
             return;
           }
@@ -231,15 +232,15 @@ export const VerticalCarousel: React.FC = () => {
       });
     });
 
-    // Continuous auto-cycle: 1.8 seconds per card move
-    let intervalId = setInterval(stepCarousel, 1800);
+    // Continuous auto-cycle: 1.8 seconds per card move (desktop only)
+    let intervalId: ReturnType<typeof setInterval> | undefined = isMobile ? undefined : setInterval(stepCarousel, 1800);
 
     // Hover pause and wheel control
     if (viewport) {
       const handleMouseEnter = () => clearInterval(intervalId);
       const handleMouseLeave = () => {
-        clearInterval(intervalId);
-        intervalId = setInterval(stepCarousel, 1800);
+        if (intervalId) clearInterval(intervalId);
+        if (!isMobile) intervalId = setInterval(stepCarousel, 1800);
       };
       let wheelDebounce = 0;
       const handleWheel = (e: WheelEvent) => {
