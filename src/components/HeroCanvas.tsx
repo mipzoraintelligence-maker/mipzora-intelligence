@@ -6,44 +6,32 @@ export const HeroCanvas: React.FC = () => {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { alpha: true });
     if (!ctx) return;
 
-    let animationFrameId: number;
-    let width = (canvas.width = window.innerWidth);
-    let height = (canvas.height = window.innerHeight);
+    let animationFrameId = 0;
+    let isRunning = true;
+    let isVisible = true;
+    let isPageHidden = document.hidden;
 
-    const handleResize = () => {
-      if (!canvas) return;
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
-    };
-    window.addEventListener('resize', handleResize);
+    let width = 0;
+    let height = 0;
+    let isMobile = window.innerWidth < 768;
 
     const mouse = {
       x: -1000,
       y: -1000,
-      radius: 140,
+      radius: 130,
     };
 
-    const handleMouseMove = (e: MouseEvent) => {
-      mouse.x = e.clientX;
-      mouse.y = e.clientY;
-    };
+    const goldColors = [
+      'rgba(232, 185, 35, ',
+      'rgba(184, 134, 11, ',
+      'rgba(212, 175, 55, ',
+      'rgba(212, 212, 216, ',
+    ];
 
-    const handleMouseLeave = () => {
-      mouse.x = -1000;
-      mouse.y = -1000;
-    };
-
-    window.addEventListener('mousemove', handleMouseMove);
-    document.addEventListener('mouseleave', handleMouseLeave);
-
-    // Adaptive particle count for desktop vs mobile
-    const isMobile = width < 768;
-    const maxParticles = isMobile ? 35 : 75;
-    const particleCount = Math.min(Math.max(Math.floor((width * height) / 22000), 20), maxParticles);
-    const particles: Array<{
+    let particles: Array<{
       x: number;
       y: number;
       vx: number;
@@ -54,100 +42,122 @@ export const HeroCanvas: React.FC = () => {
       baseAlpha: number;
     }> = [];
 
-    const goldColors = [
-      'rgba(232, 185, 35, ',
-      'rgba(184, 134, 11, ',
-      'rgba(212, 175, 55, ',
-      'rgba(161, 161, 170, ',
-    ];
+    const createParticles = (w: number, h: number, mobile: boolean) => {
+      const maxParticles = mobile ? 22 : 65;
+      const count = Math.min(Math.max(Math.floor((w * h) / 26000), 14), maxParticles);
+      const list = [];
+      for (let i = 0; i < count; i++) {
+        const baseAlpha = Math.random() * 0.4 + 0.15;
+        list.push({
+          x: Math.random() * Math.max(w, 1),
+          y: Math.random() * Math.max(h, 1),
+          vx: (Math.random() - 0.5) * (mobile ? 0.3 : 0.45),
+          vy: (Math.random() - 0.5) * (mobile ? 0.3 : 0.45),
+          size: Math.random() * (mobile ? 1.6 : 2.1) + 1,
+          color: goldColors[Math.floor(Math.random() * goldColors.length)],
+          alpha: baseAlpha,
+          baseAlpha,
+        });
+      }
+      return list;
+    };
 
-    for (let i = 0; i < particleCount; i++) {
-      const baseAlpha = Math.random() * 0.45 + 0.15;
-      particles.push({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        vx: (Math.random() - 0.5) * 0.45,
-        vy: (Math.random() - 0.5) * 0.45,
-        size: Math.random() * (isMobile ? 1.8 : 2.2) + 1,
-        color: goldColors[Math.floor(Math.random() * goldColors.length)],
-        alpha: baseAlpha,
-        baseAlpha,
-      });
-    }
+    const syncSize = () => {
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      const nextW = Math.max(1, Math.floor(rect.width || window.innerWidth));
+      const nextH = Math.max(1, Math.floor(rect.height || window.innerHeight));
+      const nextMobile = window.innerWidth < 768;
 
-    // Continuous rendering loop without throttling or interruption
-    const render = () => {
+      if (nextW !== width || nextH !== height || nextMobile !== isMobile) {
+        width = nextW;
+        height = nextH;
+        isMobile = nextMobile;
+        // Cap DPR on mobile to 1.5 to prevent heavy pixel fill rates
+        const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        particles = createParticles(width, height, isMobile);
+      }
+    };
+
+    syncSize();
+
+    let lastFrameTime = 0;
+    const targetFrameInterval = isMobile ? 1000 / 30 : 1000 / 60;
+
+    const render = (now: number) => {
+      if (!isRunning || !isVisible || isPageHidden) {
+        animationFrameId = 0;
+        return;
+      }
+
+      const interval = isMobile ? 1000 / 30 : 1000 / 60;
+      if (now - lastFrameTime < interval) {
+        animationFrameId = requestAnimationFrame(render);
+        return;
+      }
+      lastFrameTime = now - ((now - lastFrameTime) % targetFrameInterval);
+
       ctx.clearRect(0, 0, width, height);
 
-      // Subtle radial dark gradient to give depth
-      const grad = ctx.createRadialGradient(
-        width / 2,
-        height * 0.4,
-        50,
-        width / 2,
-        height * 0.4,
-        width * 0.8
-      );
-      grad.addColorStop(0, 'rgba(24, 20, 10, 0.4)');
-      grad.addColorStop(0.6, 'rgba(11, 11, 11, 0.8)');
-      grad.addColorStop(1, 'rgba(11, 11, 11, 1)');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, width, height);
+      const maxDist = isMobile ? 75 : 115;
+      const maxDistSq = maxDist * maxDist;
 
-      // Draw connection lines
-      const maxDist = isMobile ? 90 : 120;
-      for (let i = 0; i < particles.length; i++) {
-        for (let j = i + 1; j < particles.length; j++) {
-          const dx = particles[i].x - particles[j].x;
-          const dy = particles[i].y - particles[j].y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
+      // Connect nearby particles without calling Math.sqrt unless within squared distance
+      if (!isMobile || particles.length <= 24) {
+        for (let i = 0; i < particles.length; i++) {
+          const p1 = particles[i];
+          for (let j = i + 1; j < particles.length; j++) {
+            const p2 = particles[j];
+            const dx = p1.x - p2.x;
+            const dy = p1.y - p2.y;
+            const distSq = dx * dx + dy * dy;
 
-          if (dist < maxDist) {
-            const lineAlpha = (1 - dist / maxDist) * 0.15;
-            ctx.beginPath();
-            ctx.strokeStyle = `rgba(184, 134, 11, ${lineAlpha})`;
-            ctx.lineWidth = 0.75;
-            ctx.moveTo(particles[i].x, particles[i].y);
-            ctx.lineTo(particles[j].x, particles[j].y);
-            ctx.stroke();
+            if (distSq < maxDistSq) {
+              const dist = Math.sqrt(distSq);
+              const lineAlpha = (1 - dist / maxDist) * (isMobile ? 0.11 : 0.15);
+              ctx.beginPath();
+              ctx.strokeStyle = `rgba(184, 134, 11, ${lineAlpha})`;
+              ctx.lineWidth = 0.7;
+              ctx.moveTo(p1.x, p1.y);
+              ctx.lineTo(p2.x, p2.y);
+              ctx.stroke();
+            }
           }
         }
       }
 
-      // Draw and update particles
+      const mouseRadiusSq = mouse.radius * mouse.radius;
+
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
 
-        // Mouse interaction
-        const dx = mouse.x - p.x;
-        const dy = mouse.y - p.y;
-        const distToMouse = Math.sqrt(dx * dx + dy * dy);
+        if (!isMobile) {
+          const dx = mouse.x - p.x;
+          const dy = mouse.y - p.y;
+          const distSq = dx * dx + dy * dy;
 
-        if (distToMouse < mouse.radius) {
-          const force = (mouse.radius - distToMouse) / mouse.radius;
-          p.x -= (dx / distToMouse) * force * 1.5;
-          p.y -= (dy / distToMouse) * force * 1.5;
-          p.alpha = Math.min(p.baseAlpha + 0.4, 0.9);
-
-          // Connecting line to cursor
-          ctx.beginPath();
-          ctx.strokeStyle = `rgba(232, 185, 35, ${(1 - distToMouse / mouse.radius) * 0.25})`;
-          ctx.lineWidth = 0.6;
-          ctx.moveTo(p.x, p.y);
-          ctx.lineTo(mouse.x, mouse.y);
-          ctx.stroke();
-        } else {
-          p.alpha = p.baseAlpha;
+          if (distSq < mouseRadiusSq && distSq > 0.01) {
+            const dist = Math.sqrt(distSq);
+            const force = (mouse.radius - dist) / mouse.radius;
+            p.x -= (dx / dist) * force * 1.4;
+            p.y -= (dy / dist) * force * 1.4;
+            p.alpha = Math.min(p.baseAlpha + 0.35, 0.88);
+          } else {
+            p.alpha = p.baseAlpha;
+          }
         }
 
         p.x += p.vx;
         p.y += p.vy;
 
-        // Wrap boundaries
         if (p.x < 0) p.x = width;
-        if (p.x > width) p.x = 0;
+        else if (p.x > width) p.x = 0;
+
         if (p.y < 0) p.y = height;
-        if (p.y > height) p.y = 0;
+        else if (p.y > height) p.y = 0;
 
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
@@ -158,11 +168,72 @@ export const HeroCanvas: React.FC = () => {
       animationFrameId = requestAnimationFrame(render);
     };
 
-    render();
+    const startLoop = () => {
+      if (!animationFrameId && isRunning && isVisible && !isPageHidden) {
+        animationFrameId = requestAnimationFrame(render);
+      }
+    };
+
+    const stopLoop = () => {
+      if (animationFrameId) {
+        cancelAnimationFrame(animationFrameId);
+        animationFrameId = 0;
+      }
+    };
+
+    const handleResize = () => {
+      syncSize();
+    };
+
+    const handleMouseMove = (e: MouseEvent) => {
+      if (isMobile) return;
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+    };
+
+    const handleMouseLeave = () => {
+      mouse.x = -1000;
+      mouse.y = -1000;
+    };
+
+    const handleVisibilityChange = () => {
+      isPageHidden = document.hidden;
+      if (isPageHidden) {
+        stopLoop();
+      } else {
+        startLoop();
+      }
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        isVisible = Boolean(entry && entry.isIntersecting);
+        if (isVisible) {
+          startLoop();
+        } else {
+          stopLoop();
+        }
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(canvas);
+
+    window.addEventListener('resize', handleResize, { passive: true });
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    if (!isMobile) {
+      window.addEventListener('mousemove', handleMouseMove, { passive: true });
+      document.addEventListener('mouseleave', handleMouseLeave);
+    }
+
+    startLoop();
 
     return () => {
-      cancelAnimationFrame(animationFrameId);
+      isRunning = false;
+      stopLoop();
+      observer.disconnect();
       window.removeEventListener('resize', handleResize);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('mousemove', handleMouseMove);
       document.removeEventListener('mouseleave', handleMouseLeave);
     };
@@ -171,12 +242,8 @@ export const HeroCanvas: React.FC = () => {
   return (
     <canvas
       ref={canvasRef}
-      className="absolute inset-0 w-full h-full pointer-events-none z-[2]"
-      style={{
-        transform: 'translateZ(0)',
-        backfaceVisibility: 'hidden',
-        willChange: 'transform',
-      }}
+      aria-hidden="true"
+      className="hero-particles-canvas absolute inset-0 w-full h-full pointer-events-none z-[2]"
     />
   );
 };
